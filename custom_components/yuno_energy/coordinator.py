@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any, cast
 
 from homeassistant.config_entries import ConfigEntry
@@ -14,6 +14,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .config_data import auth_config_from_data, has_login_credentials, session_token_from_data
 from .const import CONF_SCAN_INTERVAL_MINUTES, CONF_SESSION_TOKEN, DEFAULT_SCAN_INTERVAL, DOMAIN
+from .freshness import latest_completed_usage_hour
 from .statistics import async_import_hourly_statistics
 from .yuno_api.client import (
     AiohttpSessionAdapter,
@@ -114,7 +115,7 @@ class YunoEnergyCoordinator(DataUpdateCoordinator[Any]):
             raise UpdateFailed(str(err)) from err
         except (TimeoutError, OSError) as err:
             raise UpdateFailed("Yuno API request failed") from err
-        self.last_update = datetime.now().astimezone()
+        self.last_update = datetime.now(UTC)
         return {
             "hourly": usage.hourly,
             "daily": usage.daily,
@@ -122,6 +123,9 @@ class YunoEnergyCoordinator(DataUpdateCoordinator[Any]):
             "latest_daily": _latest_daily(usage.daily),
             "days_returned": len(usage.hourly),
             "last_update": self.last_update,
+            "latest_completed_usage_hour": latest_completed_usage_hour(
+                usage.hourly, self.last_update
+            ),
         }
 
 
