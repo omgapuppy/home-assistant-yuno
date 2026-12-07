@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.11
+
+- Show the latest completed usage hour from Yuno separately from the last successful poll.
+- Add a diagnostics download containing only freshness timestamps and poll status.
+- Leave existing Energy Dashboard statistics and import behavior unchanged.
+
 ## 0.1.10
 
 - Add Marketplace/HACS metadata and installation links for Ireland.

@@ -109,6 +109,21 @@ Yuno returns a 24-value array for each date in the observed API shape. The integ
 
 The importer tracks timestamps already imported for the config entry to avoid repeated imports during polling. If Yuno revises already-imported historical values, the current version does not attempt recorder statistic adjustment beyond avoiding duplicate unchanged rows.
 
+### Data freshness
+
+The Yuno Energy device has two diagnostic timestamp sensors: **Latest completed
+usage hour** (start of the newest completed hourly slot in Yuno's last response)
+and **Last successful poll** (when Home Assistant successfully refreshed).
+A recent poll does not mean Yuno has supplied recent data. The hourly timestamp
+is unknown if there are no eligible slots. Yuno does not distinguish an actual
+zero from a zero placeholder, or label ambiguous clock-change hours; the sensor
+reports availability of a completed slot, not proof of a finalized meter read.
+Both timestamps remain visible from the last successful poll if a later poll fails.
+
+For bug reports, **Download diagnostics** on the Yuno Energy integration entry
+includes just these timestamps and the last poll result, not credentials,
+account identifiers, or usage values.
+
 ### Energy Statistics
 
 The Energy Dashboard data is imported as recorder statistics, not as normal sensor entities:

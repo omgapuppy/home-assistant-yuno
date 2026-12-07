@@ -14,7 +14,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CURRENCY_EURO, UnitOfEnergy
+from homeassistant.const import CURRENCY_EURO, EntityCategory, UnitOfEnergy
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -49,6 +49,20 @@ class YunoSensorEntityDescription(SensorEntityDescription):
 
 
 SENSORS = [
+    YunoSensorEntityDescription(
+        key="latest_completed_usage_hour",
+        name="Latest completed usage hour",
+        value_fn=lambda data: data.get("latest_completed_usage_hour"),
+        device_class=SensorDeviceClass.TIMESTAMP,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    YunoSensorEntityDescription(
+        key="last_successful_poll",
+        name="Last successful poll",
+        value_fn=lambda data: data.get("last_update"),
+        device_class=SensorDeviceClass.TIMESTAMP,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
     YunoSensorEntityDescription(
         key="latest_usage_date",
         name="Latest usage date",
@@ -134,6 +148,14 @@ class YunoEnergySensor(CoordinatorEntity[YunoEnergyCoordinator], SensorEntity):
         self._attr_native_unit_of_measurement = description.native_unit_of_measurement
         self._attr_device_class = description.device_class
         self._attr_state_class = description.state_class
+        self._attr_entity_category = description.entity_category
+
+    @property
+    def available(self) -> bool:
+        """Keep the last observed diagnostic timestamps visible after a failed poll."""
+        if self._description.device_class == SensorDeviceClass.TIMESTAMP:
+            return self.coordinator.data is not None
+        return super().available
 
     @property
     def native_value(self) -> Any:
