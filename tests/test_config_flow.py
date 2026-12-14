@@ -5,6 +5,7 @@ from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
+from homeassistant.config_entries import ConfigFlowContext
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -182,7 +183,7 @@ MANUAL_SECRETS = {
 async def test_manual_secret_fields_are_password_selectors_without_defaults(
     hass: HomeAssistant, source: str
 ) -> None:
-    context = {"source": source}
+    context: ConfigFlowContext = {"source": source}
     if source != "user":
         entry = MockConfigEntry(domain=DOMAIN, data=MANUAL_SECRETS)
         entry.add_to_hass(hass)
@@ -196,6 +197,7 @@ async def test_manual_secret_fields_are_password_selectors_without_defaults(
         )
     assert result["type"] == FlowResultType.FORM
     schema = result["data_schema"]
+    assert schema is not None
     fields = {key.schema: value for key, value in schema.schema.items()}
     for key in MANUAL_SECRETS:
         assert fields[key].serialize()["selector"]["text"]["type"] == "password"
