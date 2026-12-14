@@ -14,13 +14,10 @@ with Yuno Energy.
 
 [![Open Yuno Energy in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=omgapuppy&repository=home-assistant-yuno&category=integration)
 
-Home Assistant 2026.11 and newer include **Settings → Marketplace**. Earlier
-versions can use HACS. Until Yuno Energy is included in the default catalog,
-the button above offers to add this repository as a custom repository with type
-**Integration**. Adding a custom repository in Marketplace requires connecting
-GitHub.
-
-1. Add the repository, then download **Yuno Energy**.
+1. Search for **Yuno Energy** in **Settings → Marketplace** (Home Assistant
+   2026.11 or newer) or in **HACS**, then download it. If it is not listed yet,
+   use the button above to add it as a custom repository of type **Integration**.
+   Adding a custom repository in Marketplace requires connecting GitHub.
 2. Follow any restart prompt, then open **Settings → Devices & services → Add
    integration → Yuno Energy** (or use the setup button offered by Marketplace).
 3. Choose **Sign in with email and password** and enter your Yuno credentials.
@@ -54,8 +51,9 @@ captured tokens or replay-login values continue to work.
 To switch an existing entry to email/password login, use its **Reconfigure** menu
 and choose **Sign in with email and password**. This updates the same config entry,
 so its statistics and entity IDs are retained. Polling options are also retained;
-change them using **Configure** if needed. Do not create a second entry or delete
-your existing entry to change credentials.
+change them using **Configure** if needed. A polling interval change reloads
+the integration without restarting Home Assistant. Do not create a second
+entry or delete your existing entry to change credentials.
 
 ## Helper for manual setup
 
@@ -93,8 +91,10 @@ Copy the resulting JSON values into the original integration's setup fields:
 | `usage_signature` | Electricity usage X-Http-signature |
 | `session_token` (with `--login`) | X-Http-sessionToken |
 
-Leave Basic username/password blank when providing the full Basic Authorization
-header. These generated values use Android origin `63` regardless of which phone
+Manual credential fields are masked and saved secrets are never prefilled.
+Re-enter the relevant values when updating manual credentials or retrying a failed
+form. Leave Basic username/password blank when providing the full Basic
+Authorization header. These generated values use Android origin `63` regardless of which phone
 you use. The account is the same across platforms. The helper's login signature
 covers the JSON formatting used by the original integration.
 

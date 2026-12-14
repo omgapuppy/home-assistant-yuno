@@ -19,7 +19,7 @@
       },
       "manual": {
         "title": "Manual setup",
-        "description": "Enter values from the setup helper or an existing Yuno app session.",
+        "description": "Enter values from the setup helper or an existing Yuno app session. For your security, masked fields must be entered again if you update or retry this form.",
         "data": {
           "encrypted_email": "Encrypted email",
           "encrypted_password": "Encrypted password",
@@ -44,7 +44,7 @@
       },
       "reauth_manual": {
         "title": "Update Yuno setup values",
-        "description": "Enter values from the setup helper or an existing Yuno app session.",
+        "description": "Enter values from the setup helper or an existing Yuno app session. For your security, masked fields must be entered again if you update or retry this form.",
         "data": {
           "encrypted_email": "Encrypted email",
           "encrypted_password": "Encrypted password",

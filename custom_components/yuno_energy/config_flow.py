@@ -56,30 +56,26 @@ def _manual_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
                 CONF_USAGE_SIGNATURE,
                 default=defaults.get(CONF_USAGE_SIGNATURE, ""),
             ): str,
-            vol.Optional(
-                CONF_SESSION_TOKEN,
-                default=defaults.get(CONF_SESSION_TOKEN, ""),
-            ): str,
+            vol.Optional(CONF_SESSION_TOKEN): TextSelector(
+                TextSelectorConfig(type=TextSelectorType.PASSWORD)
+            ),
             vol.Optional(
                 CONF_ENCRYPTED_EMAIL,
                 default=defaults.get(CONF_ENCRYPTED_EMAIL, ""),
             ): str,
-            vol.Optional(
-                CONF_ENCRYPTED_PASSWORD,
-                default=defaults.get(CONF_ENCRYPTED_PASSWORD, ""),
-            ): str,
-            vol.Optional(
-                CONF_BASIC_AUTHORIZATION,
-                default=defaults.get(CONF_BASIC_AUTHORIZATION, ""),
-            ): str,
+            vol.Optional(CONF_ENCRYPTED_PASSWORD): TextSelector(
+                TextSelectorConfig(type=TextSelectorType.PASSWORD)
+            ),
+            vol.Optional(CONF_BASIC_AUTHORIZATION): TextSelector(
+                TextSelectorConfig(type=TextSelectorType.PASSWORD)
+            ),
             vol.Optional(
                 CONF_BASIC_USERNAME,
                 default=defaults.get(CONF_BASIC_USERNAME, ""),
             ): str,
-            vol.Optional(
-                CONF_BASIC_PASSWORD,
-                default=defaults.get(CONF_BASIC_PASSWORD, ""),
-            ): str,
+            vol.Optional(CONF_BASIC_PASSWORD): TextSelector(
+                TextSelectorConfig(type=TextSelectorType.PASSWORD)
+            ),
             vol.Required(
                 CONF_ORIGIN_ID,
                 default=defaults.get(CONF_ORIGIN_ID, DEFAULT_ORIGIN_ID),
