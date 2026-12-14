@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.12
+
+- Mask manual credential fields and never prefill stored secrets in setup forms.
+- Apply polling interval changes by reloading Yuno Energy without restarting Home Assistant.
+- Document Marketplace and HACS search first, with custom installation as a fallback.
+
 ## 0.1.11
 
 - Show the latest completed usage hour from Yuno separately from the last successful poll.

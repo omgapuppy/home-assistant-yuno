@@ -1,15 +1,19 @@
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
+from homeassistant.config_entries import ConfigFlowContext
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.yuno_energy import async_setup_entry
 from custom_components.yuno_energy.config_data import account_data_from_input
 from custom_components.yuno_energy.const import DOMAIN
+from custom_components.yuno_energy.coordinator import YunoEnergyCoordinator
 from custom_components.yuno_energy.yuno_api.client import UsageResult, YunoAuthenticationError
 
 pytestmark = [
@@ -165,3 +169,73 @@ async def test_manual_session_mode_still_works(hass: HomeAssistant) -> None:
         await hass.async_block_till_done()
     assert result["type"] == FlowResultType.CREATE_ENTRY
     assert api.call_args.kwargs == {"session_token": "existing-token", "allow_login": False}
+
+
+MANUAL_SECRETS = {
+    "session_token": "saved-test-token",
+    "encrypted_password": "saved-test-encrypted-password",
+    "basic_authorization": "saved-test-authorization",
+    "basic_password": "saved-test-basic-password",
+}
+
+
+@pytest.mark.parametrize("source", ["user", "reauth", "reconfigure"])
+async def test_manual_secret_fields_are_password_selectors_without_defaults(
+    hass: HomeAssistant, source: str
+) -> None:
+    context: ConfigFlowContext = {"source": source}
+    if source != "user":
+        entry = MockConfigEntry(domain=DOMAIN, data=MANUAL_SECRETS)
+        entry.add_to_hass(hass)
+        context["entry_id"] = entry.entry_id
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context=context, data=MANUAL_SECRETS if source == "reauth" else None
+    )
+    if source != "reauth":
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"next_step_id": "manual"}
+        )
+    assert result["type"] == FlowResultType.FORM
+    schema = result["data_schema"]
+    assert schema is not None
+    fields = {key.schema: value for key, value in schema.schema.items()}
+    for key in MANUAL_SECRETS:
+        assert fields[key].serialize()["selector"]["text"]["type"] == "password"
+    validated = schema({"usage_signature": "test-signature"})
+    assert not MANUAL_SECRETS.keys() & validated.keys()
+
+
+async def test_configure_reloads_only_when_polling_interval_changes(
+    hass: HomeAssistant,
+) -> None:
+    entry = MockConfigEntry(domain=DOMAIN, data={"scan_interval_minutes": 360})
+    entry.add_to_hass(hass)
+
+    async def reload_entry(entry_id: str) -> bool:
+        assert entry_id == entry.entry_id
+        assert YunoEnergyCoordinator(hass, entry).update_interval == timedelta(minutes=90)
+        return True
+
+    with (
+        patch.object(YunoEnergyCoordinator, "async_config_entry_first_refresh", new=AsyncMock()),
+        patch.object(hass.config_entries, "async_forward_entry_setups", new=AsyncMock()),
+        patch.object(
+            hass.config_entries, "async_reload", new=AsyncMock(side_effect=reload_entry)
+        ) as reload,
+    ):
+        assert await async_setup_entry(hass, entry)
+        hass.config_entries.async_update_entry(entry, data={**entry.data, "session_token": "one"})
+        await hass.async_block_till_done()
+        reload.assert_not_awaited()
+
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {"scan_interval_minutes": 90}
+        )
+        await hass.async_block_till_done()
+        assert result["type"] == FlowResultType.CREATE_ENTRY
+        reload.assert_awaited_once_with(entry.entry_id)
+
+        hass.config_entries.async_update_entry(entry, data={**entry.data, "session_token": "two"})
+        await hass.async_block_till_done()
+        reload.assert_awaited_once_with(entry.entry_id)
